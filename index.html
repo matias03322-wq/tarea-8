@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizador de Árboles Binarios de Búsqueda - Tarea N° 08</title>
+    <meta name="description" content="Aplicación interactiva para desarrollar, visualizar e interpretar Árboles Binarios de Búsqueda (ABB) correspondientes a la Tarea N° 08.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Icons (Lucide Icons) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <i data-lucide="binary" class="logo-icon"></i>
+                    <div>
+                        <h1>Estructuras de Datos</h1>
+                        <p>Tarea N° 08: Árboles Binarios</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="tree-menu">
+                <h2>Ejercicios de la Tarea</h2>
+                <ul id="tree-list">
+                    <!-- Dynamic tree buttons will be generated here -->
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <p>Desarrollado con <i data-lucide="heart" class="heart-icon"></i> para Lab301</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header Controls -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h2 id="current-tree-title">Selecciona un Ejercicio</h2>
+                    <p id="current-tree-subtitle">Visualiza la estructura y análisis del árbol binario</p>
+                </div>
+                
+                <div class="global-controls">
+                    <!-- Comparison Logic Selector -->
+                    <div class="control-group">
+                        <label for="comparison-mode">
+                            <i data-lucide="settings-2"></i> Criterio de Ordenación:
+                        </label>
+                        <select id="comparison-mode">
+                            <option value="academic" selected>Académico Común (Números < Letras, Insensible)</option>
+                            <option value="ascii">Código ASCII Estricto (Mayúsculas < Minúsculas)</option>
+                            <option value="lexicographical">Lexicográfico Puro (Cadenas de texto)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="btn-icon" title="Cambiar tema">
+                        <i data-lucide="sun"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Grid Layout for Visualizer and Analysis -->
+            <div class="dashboard-grid">
+                <!-- Visualizer Card -->
+                <section class="card visualizer-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="eye"></i> Dibujo del Árbol Binario de Búsqueda</h3>
+                        <div class="canvas-controls">
+                            <button id="btn-zoom-in" class="btn-icon-small" title="Acercar"><i data-lucide="zoom-in"></i></button>
+                            <button id="btn-zoom-out" class="btn-icon-small" title="Alejar"><i data-lucide="zoom-out"></i></button>
+                            <button id="btn-reset-view" class="btn-icon-small" title="Centrar"><i data-lucide="maximize-2"></i></button>
+                            <button id="btn-download-svg" class="btn" title="Descargar como imagen SVG"><i data-lucide="download"></i> SVG</button>
+                            <button id="btn-download-png" class="btn" title="Descargar como imagen PNG"><i data-lucide="image"></i> PNG</button>
+                        </div>
+                    </div>
+                    
+                    <div class="canvas-container" id="canvas-container">
+                        <div class="watermark">ABB Visualizer</div>
+                        <!-- SVG canvas for rendering the tree -->
+                        <svg id="tree-svg" width="100%" height="100%">
+                            <g id="svg-zoom-group"></g>
+                        </svg>
+                    </div>
+                    
+                    <!-- Simulation bar for step-by-step visual playback -->
+                    <div class="simulation-bar">
+                        <div class="sim-controls">
+                            <button id="btn-sim-prev" class="btn-icon-small" title="Paso Anterior"><i data-lucide="chevron-left"></i></button>
+                            <button id="btn-sim-play" class="btn-icon-small" title="Reproducir Simulación"><i data-lucide="play"></i></button>
+                            <button id="btn-sim-next" class="btn-icon-small" title="Paso Siguiente"><i data-lucide="chevron-right"></i></button>
+                            <button id="btn-sim-reset" class="btn-icon-small" title="Reiniciar Simulación"><i data-lucide="rotate-ccw"></i></button>
+                        </div>
+                        <div class="sim-progress-container">
+                            <div class="sim-label">Simulación:</div>
+                            <div class="sim-slider-wrapper">
+                                <input type="range" id="sim-slider" min="1" max="10" value="10">
+                                <span id="sim-step-indicator">10/10</span>
+                            </div>
+                        </div>
+                        <div class="sim-log" id="sim-log">
+                            Paso 1: Iniciando...
+                        </div>
+                    </div>
+                    
+                    <div class="legend-bar">
+                        <span><span class="legend-color root-node-color"></span> Nodo Raíz</span>
+                        <span><span class="legend-color leaf-node-color"></span> Nodo Hoja</span>
+                        <span><span class="legend-color internal-node-color"></span> Nodo Interno</span>
+                    </div>
+                </section>
+
+                <!-- Analysis Details Card -->
+                <section class="card analysis-card">
+                    <div class="card-header">
+                        <h3><i data-lucide="file-text"></i> Análisis e Interpretación</h3>
+                        <button id="btn-copy-all" class="btn btn-primary"><i data-lucide="copy"></i> Copiar Respuesta</button>
+                    </div>
+                    
+                    <div class="analysis-tabs">
+                        <button class="tab-btn active" data-tab="tab-results">Resultados Básicos</button>
+                        <button class="tab-btn" data-tab="tab-traversals">Recorridos</button>
+                        <button class="tab-btn" data-tab="tab-interpretation">Interpretación Completa</button>
+                    </div>
+
+                    <div class="tab-content active" id="tab-results">
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <span class="stat-label">Nodo Raíz</span>
+                                <span class="stat-value" id="res-root">-</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">Altura</span>
+                                <span class="stat-value" id="res-height">-</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">Nodos Totales</span>
+                                <span class="stat-value" id="res-total">-</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-label">Hojas</span>
+                                <span class="stat-value" id="res-leaves-count">-</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>Nodos Hojas</h4>
+                            <div class="tag-container" id="res-leaves-list">
+                                <!-- Leaves tags will go here -->
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <h4>Secuencia de Inserción original</h4>
+                            <div class="sequence-list" id="res-sequence">
+                                <!-- Inserion sequence list -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-traversals">
+                        <div class="traversal-box">
+                            <div class="traversal-header">
+                                <span>Preorden (Raíz - Izq - Der)</span>
+                                <button class="btn-copy-small" data-target="traversal-pre"><i data-lucide="copy"></i></button>
+                            </div>
+                            <code class="traversal-code" id="traversal-pre">-</code>
+                        </div>
+                        <div class="traversal-box">
+                            <div class="traversal-header">
+                                <span>Inorden (Izq - Raíz - Der) <span class="tip">(¡Siempre ordenado!)</span></span>
+                                <button class="btn-copy-small" data-target="traversal-in"><i data-lucide="copy"></i></button>
+                            </div>
+                            <code class="traversal-code" id="traversal-in">-</code>
+                        </div>
+                        <div class="traversal-box">
+                            <div class="traversal-header">
+                                <span>Postorden (Izq - Der - Raíz)</span>
+                                <button class="btn-copy-small" data-target="traversal-post"><i data-lucide="copy"></i></button>
+                            </div>
+                            <code class="traversal-code" id="traversal-post">-</code>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="tab-interpretation">
+                        <div class="markdown-body" id="res-interpretation">
+                            <!-- Custom automatic markdown analysis explanation -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Playground Section -->
+            <section class="card playground-card">
+                <div class="card-header">
+                    <h3><i data-lucide="gamepad-2"></i> Playground: Prueba tus Propios Árboles</h3>
+                </div>
+                <div class="playground-body">
+                    <p class="playground-desc">
+                        Ingresa una lista de elementos separados por comas. El sistema construirá el árbol en tiempo real usando el criterio de ordenación seleccionado.
+                    </p>
+                    <div class="playground-input-group">
+                        <input type="text" id="playground-input" placeholder="Ej: 50, 30, 70, 20, 40, 60, 80, b, a" value="50, 30, 70, 20, 40, 60, 80">
+                        <button id="btn-build-custom" class="btn btn-primary"><i data-lucide="play"></i> Construir Árbol</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i data-lucide="check-circle-2"></i> <span id="toast-message">Copiado al portapapeles</span>
+    </div>
+
+    <!-- Script file -->
+    <script src="script.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
